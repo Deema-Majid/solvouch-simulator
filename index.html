@@ -25,7 +25,7 @@ h2{font-size:clamp(22px,3vw,30px);line-height:1.2;margin:34px 0 10px}
 #c3d{display:block;width:100%;height:clamp(430px,52vw,560px);touch-action:none;cursor:grab}
 #c3d:active{cursor:grabbing}
 #svgTown{display:none;width:100%;height:auto}
-.hud{position:absolute;inset-inline-start:12px;top:12px;display:flex;flex-direction:column;gap:8px;max-width:min(330px,62%)}
+.hud{z-index:3;position:absolute;inset-inline-start:12px;top:12px;display:flex;flex-direction:column;gap:8px;max-width:min(330px,62%)}
 .pill{background:rgba(13,20,48,.88);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:14px}
 .switch{display:flex;align-items:center;gap:10px}
 .sw{width:58px;height:32px;min-height:32px;border-radius:20px;background:#2b3358;position:relative;border:0;padding:0;cursor:pointer;flex:none}
@@ -33,8 +33,8 @@ h2{font-size:clamp(22px,3vw,30px);line-height:1.2;margin:34px 0 10px}
 .sw[aria-checked=true]{background:linear-gradient(90deg,var(--cyan),var(--gold))}
 .sw[aria-checked=true]::after{right:30px;background:#fff}
 .sw:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
-#cap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(680px,92%);text-align:center;background:rgba(11,16,32,.9);border:1px solid var(--gold);border-radius:14px;padding:10px 14px;font-size:16px;font-weight:600;display:none}
-.legend3{position:absolute;inset-inline-end:12px;top:12px;font-size:13px;color:var(--mute);background:rgba(13,20,48,.85);border:1px solid var(--line);border-radius:12px;padding:8px 10px;line-height:1.8}
+#cap{z-index:3;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(680px,92%);text-align:center;background:rgba(11,16,32,.9);border:1px solid var(--gold);border-radius:14px;padding:10px 14px;font-size:16px;font-weight:600;display:none}
+.legend3{z-index:3;position:absolute;inset-inline-end:12px;top:12px;font-size:13px;color:var(--mute);background:rgba(13,20,48,.85);border:1px solid var(--line);border-radius:12px;padding:8px 10px;line-height:1.8}
 .legend3 i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
 @media(max-width:640px){.legend3{display:none}.hud{max-width:70%}#hint{display:none}.hud .pill{padding:6px 10px}.lbl.big,.lbl.gate{font-size:12px}.lbl.num{font-size:10px}}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -82,7 +82,7 @@ ul.clean li{margin-bottom:4px}
 footer{border-top:1px solid var(--line);margin-top:34px;padding:16px clamp(16px,3vw,32px);color:var(--mute);font-size:13px;text-align:center}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-#labels{position:absolute;inset:0;pointer-events:none;direction:ltr}
+#labels{position:absolute;inset:0;pointer-events:none;direction:ltr;z-index:1;overflow:hidden}
 #labels>*{left:0;top:0}
 .lbl{direction:rtl}
 .lbl{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;white-space:nowrap;pointer-events:none}
@@ -124,7 +124,7 @@ html.js h2.rv.in::after{transform:scaleX(1)}
   <div class="pill switch"><button class="sw" id="sw" role="switch" aria-checked="true" aria-label="تشغيل SolVouch"></button><div><b id="swt">SolVouch يعمل</b><div id="swd" style="color:var(--mute);font-size:13px">يتحقق من سلوك كل عاكس</div></div></div>
   <div class="pill" id="hint" style="color:var(--mute)">اسحب لتدوير الحي، وكبّر بعجلة الفأرة أو بإصبعين، واضغط على أي بيت لاختراق عاكسه</div>
  </div>
- <div class="legend3"><div><b style="color:var(--ink)">الضوء فوق البيت = ما يراه المشغّل</b></div><div><i style="background:var(--ok)"></i>موثوق</div><div><i style="background:var(--amber)"></i>سلوك مريب</div><div><i style="background:var(--red)"></i>مخترَق ومكشوف</div><div><i style="background:#5b6488"></i>بلا تحقق</div><div style="margin-top:4px"><b style="color:var(--ink)">لمبة العاكس الحمراء = الحقيقة</b></div></div>
+ <div class="legend3"><div><b style="color:var(--ink)">الضوء فوق البيت = ما يراه المشغّل</b></div><div><i style="background:var(--ok)"></i>موثوق</div><div><i style="background:var(--amber)"></i>سلوك مريب</div><div><i style="background:var(--red)"></i>مخترَق ومكشوف</div><div><i style="background:#5b6488"></i>بلا تحقق</div><div style="margin-top:4px"><b style="color:var(--ink)">وميض أحمر على الألواح = اختراق حقيقي</b></div></div>
  <div id="cap" aria-live="polite"></div>
 </div>
 <div class="ctrl">

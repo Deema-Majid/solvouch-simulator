@@ -9,7 +9,7 @@ let view=null;
 function add(k,msg){const li=document.createElement('li');li.className=k;const tm=document.createElement('time');tm.textContent=S.t.toFixed(1)+' ث';li.append(tm,document.createTextNode(msg));logEl.prepend(li);while(logEl.children.length>40)logEl.lastChild.remove();}
 function fresh(){S.t=0;S.hist=[];S.last=null;S.coord=null;S.warned=false;S.inv=Array.from({length:N},(_,i)=>({id:i,hacked:false,since:0,trust:100,caught:false,push:0,coord:false}));logEl.innerHTML='';add('good','النظام بدأ: 20 عاكسًا متصلة وكلها موثوقة');if(view)view.reset();}
 function state(v){if(!S.on)return'blind';if(v.caught)return'bad';if(v.hacked&&v.trust<75)return'warn';return'ok';}
-function hack(i,coord){const v=S.inv[i];S.sel=i;if(view&&!coord)view.focus(i);if(v.hacked){upd();return;}v.hacked=true;v.since=S.t;v.coord=!!coord;v.push=coord?0.35:0.9;if(!coord)add('warn',`المهاجم اخترق عاكس بيت ${i+1}، والعاكس ما زال يرسل قراءات سليمة`);upd();}
+function hack(i,coord){const v=S.inv[i];S.sel=i;if(view&&!coord)view.focus(i);if(v.hacked){upd();return;}v.hacked=true;v.since=S.t;v.coord=!!coord;v.push=coord?0.9:2.4;if(!coord)add('warn',`المهاجم اخترق عاكس بيت ${i+1}، والعاكس ما زال يرسل قراءات سليمة`);upd();}
 function setOn(on){if(S.on===on)return;S.on=on;$('sw').setAttribute('aria-checked',on);$('swt').textContent=on?'SolVouch يعمل':'SolVouch متوقف';$('swd').textContent=on?'يتحقق من سلوك كل عاكس':'المشغّل يصدّق كلام العاكسات';add(on?'good':'warn',on?'تم تشغيل SolVouch':'تم إيقاف SolVouch، والمشغّل الآن يعتمد على كلام العاكسات فقط');if(on){S.inv.forEach(v=>{if(v.hacked&&!v.caught)v.since=S.t;});if(S.coord)S.coord.at=S.t;}upd();}
 function act(a){
  if(a==='reset'){fresh();upd();return;}
@@ -55,11 +55,11 @@ function demo(){if(S.demo){stopDemo();return;}S.demo=true;$('demo').textContent=
  fresh();setOn(true);if(view)view.overview();upd();
  const steps=[[0,()=>say('حيّ فيه 20 بيتًا بألواح شمسية، وكل عاكس يرسل قراءاته إلى مشغّل الشبكة')],
  [5,()=>{setOn(false);say('أولًا: بدون SolVouch. المشغّل يصدّق كل ما يقوله العاكس')}],
- [10,()=>{act('one');act('one');say('اخترقنا عاكسين. هما يرسلان قراءات سليمة، لكن جهد الشبكة يرتفع')}],
+ [10,()=>{act('one');act('one');act('one');say('اخترقنا 3 عاكسات. الألواح تومض بالأحمر، لكنها ترسل قراءات سليمة، والجهد يرتفع')}],
  [18,()=>{act('forge');say('وصل سجل مزوّر… وقُبل، والمشغّل لا يعرف شيئًا')}],
  [24,()=>{fresh();setOn(true);if(view)view.overview();upd();say('الآن نشغّل SolVouch ونعيد التجربة نفسها')}],
- [28,()=>{act('one');act('one');say('SolVouch يتحقق من سلوك العاكس بنفسه، بدل أن يصدّق كلامه')}],
- [35,()=>say('خلال ثوانٍ: كُشف العاكسان، وعرف المشغّل أيهما بالضبط')],
+ [28,()=>{act('one');act('one');act('one');say('SolVouch يتحقق من سلوك العاكس بنفسه، بدل أن يصدّق كلامه')}],
+ [35,()=>say('خلال ثوانٍ: كُشفت العاكسات الثلاثة، وعرف المشغّل أيها بالضبط')],
  [39,()=>{if(view)view.overview();act('coord');say('هجوم أذكى: 5 عاكسات تغيّر سلوكها قليلًا في الوقت نفسه')}],
  [47,()=>{act('forge');act('replay');say('سجل مزوّر وسجل قديم مكرّر: SolVouch يرفضهما عند البوابة')}],
  [54,()=>say('في اختبارات النموذج: 0 سجل مزوّر قُبل من 120,000، والكشف خلال نحو 4 ثوانٍ')],

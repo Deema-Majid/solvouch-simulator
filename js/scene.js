@@ -58,7 +58,9 @@ export function createWorld(T, Label, N = 20, COLS = 5) {
     const wallM = new T.MeshStandardMaterial({ color: wallCols[i % 4], roughness: 0.85 });
     const body = new T.Mesh(new T.BoxGeometry(5.2, 3.4, 4.4), wallM); body.position.y = 1.7; body.castShadow = body.receiveShadow = true; g.add(body);
     const roof = new T.Mesh(new T.ConeGeometry(4.3, 2.3, 4), roofM); roof.position.y = 4.55; roof.rotation.y = Math.PI / 4; roof.scale.z = 0.86; roof.castShadow = true; g.add(roof);
-    const pan = new T.Mesh(new T.BoxGeometry(3.6, 0.12, 2), panelM); pan.position.set(0, 4.6, 1.1); pan.rotation.x = 0.72; pan.castShadow = true; g.add(pan);
+    const pM = panelM.clone(); const pan = new T.Mesh(new T.BoxGeometry(3.6, 0.12, 2), pM); pan.position.set(0, 4.6, 1.1); pan.rotation.x = 0.72; pan.castShadow = true; g.add(pan);
+    const alM = new T.MeshBasicMaterial({ color: 0xff2a44, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide });
+    const al = new T.Mesh(new T.PlaneGeometry(3.8, 2.2), alM); al.position.set(0, 4.72, 1.14); al.rotation.x = 0.72 - Math.PI / 2; g.add(al);
     const chim = new T.Mesh(new T.BoxGeometry(0.6, 1.4, 0.6), roofM); chim.position.set(-1.4, 5.2, -0.9); g.add(chim);
     const door = new T.Mesh(new T.BoxGeometry(1, 1.9, 0.1), new T.MeshStandardMaterial({ color: 0x1b2347 })); door.position.set(-1.3, 0.95, 2.22); g.add(door);
     const win = new T.Mesh(new T.PlaneGeometry(1.1, 0.8), winM); win.position.set(0.6, 2.2, 2.23); g.add(win);
@@ -74,7 +76,7 @@ export function createWorld(T, Label, N = 20, COLS = 5) {
     const num = Label(String(i + 1), 'num'); num.position.set(0, 9.6, 0); g.add(num);
     g.traverse(o => { o.userData.i = i; });
     scene.add(g);
-    houses.push({ g, invM, ledM, ringM, beamM, ring, dome, domeM, num });
+    houses.push({ g, invM, ledM, ringM, beamM, ring, dome, domeM, num, pM, alM });
   }
 
   // trees & lamps

@@ -59,7 +59,7 @@ function start() {
   // camera fly-to
   let fly = null;
   function flyTo(target, offset) { fly = { t0: performance.now(), from: ctl.target.clone(), to: target.clone(), cFrom: cam.position.clone(), cTo: target.clone().add(offset) }; ctl.autoRotate = false; }
-  const focus = i => { const p = W.houses[i].g.position; flyTo(new T.Vector3(p.x, 3, p.z), new T.Vector3(16, 20, 24)); };
+  const focus = i => { const p = W.houses[i].g.position; flyTo(new T.Vector3(p.x, 3, p.z), new T.Vector3(22, 28, 34)); };
   const overview = () => { const m = cv.clientWidth < 600 ? 1.6 : 1; flyTo(W.center, new T.Vector3(36 * m, 50 * m, 64 * m)); };
 
   // packets
@@ -107,7 +107,7 @@ function start() {
     W.houses.forEach((h, i) => {
       const v = S.inv[i]; h.ring.position.y = 8 + Math.sin(t * 2 + i) * 0.25; h.ring.rotation.z = t * 0.8;
       h.ring.scale.setScalar(v && v.hacked && !v.caught && S.on ? 1 + 0.18 * Math.sin(t * 10) : 1);
-      if (v && v.hacked) h.ledM.color.setHSL(0.98, 1, 0.45 + 0.2 * Math.abs(Math.sin(t * 7)));
+      if (v && v.hacked) { const k = Math.abs(Math.sin(t * 4 + i)); h.ledM.color.setHSL(0.98, 1, 0.45 + 0.2 * k); h.alM.opacity = (S.on && v.caught ? 0.35 : 0.55) + 0.4 * k; } else { h.alM.opacity = 0; }
       if (pulse[i] > 0) { pulse[i] = Math.max(0, pulse[i] - dt * 0.5); }
       h.domeM.opacity = S.on && v && v.caught ? 0.06 + 0.25 * pulse[i] + 0.04 * Math.sin(t * 3) : 0;
     });
