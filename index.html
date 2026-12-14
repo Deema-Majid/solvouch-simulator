@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محاكي SolVouch</title>
+<meta name="claude:search" content="محاكي ثلاثي الأبعاد لمشروع SolVouch جسر الثقة: حيّ مجسّم فيه عشرون بيتًا بألواح شمسية وعاكسات متصلة بمشغّل الشبكة. يخترق الزائر عاكسًا أو يشنّ هجومًا منسّقًا أو يرسل سجلات مزوّرة، ويقارن ما يراه المشغّل بوجود النظام وبدونه، مع عرض تلقائي للحكّام ورسم حي لجهد الشبكة. واجهة عربية داكنة بألوان ذهبية وسماوية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0B1020;--panel:#111833;--deep:#0d1430;--line:#23305A;--ink:#E6E9F5;--mute:#9AA3C4;--gold:#FFC93C;--cyan:#22D3EE;--red:#FF5A6E;--amber:#FF9F1C;--ok:#3DDC97}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px clamp(16px,3vw,32px);background:rgba(11,16,32,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header img{height:34px;width:auto}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{color:var(--mute);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:10px;flex:none}
+nav a:hover{color:var(--ink);background:var(--panel)}
+main{max-width:1240px;margin:0 auto;padding:18px clamp(16px,3vw,32px) 40px}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.12;margin:6px 0 6px}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.2;margin:34px 0 10px}
+.lead{color:var(--mute);margin:0 0 14px;max-width:72ch;font-size:17px}
+.stage{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 30%,#16224d,#0B1020 70%)}
+#c3d{display:block;width:100%;height:clamp(430px,52vw,560px);touch-action:none;cursor:grab}
+#c3d:active{cursor:grabbing}
+#svgTown{display:none;width:100%;height:auto}
+.hud{position:absolute;inset-inline-start:12px;top:12px;display:flex;flex-direction:column;gap:8px;max-width:min(330px,62%)}
+.pill{background:rgba(13,20,48,.88);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:14px}
+.switch{display:flex;align-items:center;gap:10px}
+.sw{width:58px;height:32px;min-height:32px;border-radius:20px;background:#2b3358;position:relative;border:0;padding:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:#aab;transition:.2s}
+.sw[aria-checked=true]{background:linear-gradient(90deg,var(--cyan),var(--gold))}
+.sw[aria-checked=true]::after{right:30px;background:#fff}
+.sw:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+#cap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(680px,92%);text-align:center;background:rgba(11,16,32,.9);border:1px solid var(--gold);border-radius:14px;padding:10px 14px;font-size:16px;font-weight:600;display:none}
+.legend3{position:absolute;inset-inline-end:12px;top:12px;font-size:13px;color:var(--mute);background:rgba(13,20,48,.85);border:1px solid var(--line);border-radius:12px;padding:8px 10px;line-height:1.8}
+.legend3 i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+@media(max-width:640px){.legend3{display:none}.hud{max-width:70%}#hint{display:none}.hud .pill{padding:6px 10px}.lbl.big,.lbl.gate{font-size:12px}.lbl.num{font-size:10px}}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:#18214A;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--cyan)}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+button.atk{border-color:#5a2a3a;background:#2a1424}
+button.atk:hover{border-color:var(--red)}
+button.demo{background:linear-gradient(90deg,#1f6f86,#8a6a12);border-color:var(--gold);font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h3{font-size:17px;margin:0 0 8px}
+.banner{border-radius:12px;padding:8px 12px;font-size:14px;margin-bottom:10px}
+.banner.ok{background:#0f2b25;color:#9ff0cf}.banner.bad{background:#3a1420;color:#ffc2cb}.banner.blind{background:#2b2410;color:#ffe3a0}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.kpi{background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.kpi b{display:block;font-size:24px;line-height:1.2}
+.kpi span{font-size:13px;color:var(--mute)}
+#log{list-style:none;margin:0;padding:0;max-height:250px;overflow:auto;font-size:14px}
+#log li{padding:6px 8px;border-radius:8px;margin-bottom:4px;background:var(--deep);border-inline-start:3px solid var(--line)}
+#log li.bad{border-color:var(--red)}#log li.good{border-color:var(--ok)}#log li.warn{border-color:var(--amber)}
+#log time{color:var(--mute);font-size:13px;margin-inline-end:6px}
+#volt{width:100%;height:160px;display:block}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.cmp div{background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:8px}
+.cmp small{color:var(--mute);display:block;font-size:13px}
+.cmp b{font-size:17px}
+.mini{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+.mini i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;vertical-align:middle}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.three,.kpis{grid-template-columns:minmax(0,1fr)}}
+.three .card p{margin:0;color:#cfd5ec}
+.stats .card{text-align:center}
+.stats b{display:block;font-size:38px;color:var(--cyan);line-height:1.15}
+.stats span{color:var(--mute);font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.steps div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.steps b{color:var(--gold);display:block}
+.steps div.now{border-color:var(--cyan)}
+ul.clean{margin:0;padding-inline-start:18px}
+ul.clean li{margin-bottom:4px}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:16px clamp(16px,3vw,32px);color:var(--mute);font-size:13px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#labels{position:absolute;inset:0;pointer-events:none;direction:ltr}
+#labels>*{left:0;top:0}
+.lbl{direction:rtl}
+.lbl{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+.lbl.num{font-size:12px;color:#9AA3C4;background:rgba(11,16,32,.7);border:1px solid #23305A;border-radius:8px;padding:0 6px}
+.lbl.num.sel{color:#0B1020;background:#FFD54A;border-color:#FFD54A;font-weight:700}
+.lbl.num[data-st=bad]{color:#fff;background:#c22a45;border-color:#ff5a6e}
+.lbl.big{font-size:15px;font-weight:700;color:#E6E9F5;background:rgba(17,24,51,.85);border:1px solid #2f3d70;border-radius:10px;padding:2px 10px}
+.lbl.gate{font-size:15px;font-weight:700;color:#0B1020;background:linear-gradient(90deg,#22D3EE,#FFC93C);border-radius:10px;padding:2px 10px}
+.lbl.gate.off{opacity:.3}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;background:radial-gradient(ellipse at 50% 30%,#16224d,#0B1020 70%)}
+.credit{color:var(--mute);font-size:13px;margin-top:6px}
+.credit a{color:var(--cyan)}
+</style>
+</head>
+<body>
+<header><img src="assets/wordmark.png" alt="SolVouch"><nav><a href="#sim">المحاكي</a><a href="#problem">المشكلة</a><a href="#idea">الفكرة</a><a href="#results">النتائج</a><a href="#next">الخطوة القادمة</a></nav></header>
+<main>
+<h1>ماذا لو كذب العاكس الشمسي على الشبكة؟</h1>
+<p class="lead">SolVouch | جسر الثقة لا يصدّق ما يقوله العاكس عن نفسه، بل يتحقق من سلوكه ويرسل لمشغّل الشبكة إشارة ثقة موثّقة. جرّبي بنفسك: اخترقي عاكسًا وشوفي مين ينتبه.</p>
+
+<section id="sim">
+<div class="stage">
+ <canvas id="c3d" aria-label="حي ثلاثي الأبعاد فيه عشرون بيتًا بألواح شمسية"></canvas>
+ <div id="labels"></div>
+ <div id="load">يحمّل الحي ثلاثي الأبعاد…</div>
+ <svg id="svgTown" viewBox="0 0 640 400" role="img" aria-label="خريطة الحي"></svg>
+ <div class="hud">
+  <div class="pill switch"><button class="sw" id="sw" role="switch" aria-checked="true" aria-label="تشغيل SolVouch"></button><div><b id="swt">SolVouch يعمل</b><div id="swd" style="color:var(--mute);font-size:13px">يتحقق من سلوك كل عاكس</div></div></div>
+  <div class="pill" id="hint" style="color:var(--mute)">اسحبي لتدوير الحي، وكبّري بعجلة الفأرة أو بإصبعين، واضغطي على أي بيت لاختراق عاكسه</div>
+ </div>
+ <div class="legend3"><div><b style="color:var(--ink)">الضوء فوق البيت = ما يراه المشغّل</b></div><div><i style="background:var(--ok)"></i>موثوق</div><div><i style="background:var(--amber)"></i>سلوك مريب</div><div><i style="background:var(--red)"></i>مخترَق ومكشوف</div><div><i style="background:#5b6488"></i>بلا تحقق</div><div style="margin-top:4px"><b style="color:var(--ink)">لمبة العاكس الحمراء = الحقيقة</b></div></div>
+ <div id="cap" aria-live="polite"></div>
+</div>
+<div class="ctrl">
+ <button class="demo" id="demo">▶ عرض تلقائي (دقيقة واحدة)</button>
+ <button class="atk" data-a="one">اختراق عاكس عشوائي</button>
+ <button class="atk" data-a="coord">هجوم منسّق على 5 عاكسات</button>
+ <button class="atk" data-a="forge">إرسال سجل مزوّر</button>
+ <button class="atk" data-a="replay">إعادة إرسال سجل قديم</button>
+ <button data-a="reset">إعادة الضبط</button>
+</div>
+<div class="grid">
+ <div class="card">
+  <h3>شاشة مشغّل الشبكة</h3>
+  <div id="ban" class="banner ok">كل العاكسات موثوقة</div>
+  <div class="kpis">
+   <div class="kpi"><b id="kTrust">20/20</b><span>عاكس موثوق</span></div>
+   <div class="kpi"><b id="kVolt">230.0</b><span>جهد الشبكة (فولت)</span></div>
+   <div class="kpi"><b id="kDet">—</b><span>زمن آخر كشف</span></div>
+  </div>
+  <ul id="log" aria-live="polite"></ul>
+ </div>
+ <div class="card">
+  <h3>جهد الشبكة الفعلي</h3>
+  <svg id="volt" role="img" aria-label="رسم جهد الشبكة"></svg>
+  <div class="mini"><span><i style="background:var(--gold)"></i>الجهد الفعلي</span><span><i style="background:#5b6488"></i>الحد الآمن 236 فولت</span></div>
+  <h3 id="selT" style="margin-top:14px">العاكس المختار: بيت 1</h3>
+  <div class="cmp">
+   <div><small>ما يقوله العاكس عن نفسه</small><b id="selSay">سليم، والقراءات طبيعية</b></div>
+   <div><small>ما يراه SolVouch</small><b id="selSee">موثوق</b></div>
+  </div>
+ </div>
+</div>
+</section>
+
+<h2 id="problem">المشكلة</h2>
+<div class="three">
+ <div class="card"><h3>العاكس يقدر يكذب</h3><p>العاكسات تربط الألواح الشمسية بالشبكة وتشغّلها برامج داخلية. إذا اختُرقت، يغيّر العاكس سلوكه ويؤثر في جهد الشبكة.</p></div>
+ <div class="card"><h3>والمشغّل ما ينتبه</h3><p>في الوقت نفسه يرسل العاكس المخترَق قراءات تبدو سليمة، فيرى المشغّل كل شيء طبيعيًا.</p></div>
+ <div class="card"><h3>والأبواب تزيد</h3><p>مع توسّع الطاقة الشمسية في المملكة ضمن رؤية 2030، يصبح كل عاكس بابًا محتملًا إلى الشبكة.</p></div>
+</div>
+
+<h2 id="idea">الفكرة والجديد فيها</h2>
+<div class="grid" style="margin-top:0">
+ <div class="card"><h3>الفكرة</h3><p style="margin:0">نظام لا يصدّق ما يقوله العاكس عن نفسه، بل يتحقق من سلوكه بشكل مستقل، ويرسل إلى مشغّل الشبكة إشارة ثقة موثّقة لا يستطيع العاكس المخترَق تزويرها، وينبّه عند العبث بعاكس واحد أو عند هجوم منسّق على عدة عاكسات.</p></div>
+ <div class="card" style="border-color:var(--gold)"><h3 style="color:var(--gold)">الجديد</h3><p style="margin:0">الأبحاث الحالية تعرف كيف تكشف العبث في العاكس، لكن النتيجة تبقى عند من يكشفها. SolVouch يحوّل نتيجة التحقق إلى إشارة ثقة موثّقة تصل إلى مشغّل الشبكة مباشرة، عبر طريقة الاتصال المعتمدة نفسها في الصناعة.</p></div>
+</div>
+
+<h2 id="results">النتائج</h2>
+<p class="lead">نموذج أولي برمجي يحاكي 20 عاكسًا وشبكة توزيع، ويتواصل عبر بروتوكول Modbus TCP المستخدم في الصناعة، ويغطيه 54 اختبارًا آليًا، واختُبر في 800 تجربة هجوم.</p>
+<div class="three stats">
+ <div class="card"><b>0</b><span>سجل مزوّر أو مكرّر قُبل، من 120,000</span></div>
+ <div class="card"><b>~4 ث</b><span>لكشف الهجوم المفاجئ</span></div>
+ <div class="card"><b>10,000</b><span>عاكس قرأ مراقبٌ واحد إشاراتها في أقل من ثانيتين على جهاز واحد</span></div>
+</div>
+
+<h2 id="next">الأثر والجدوى والخطوة القادمة</h2>
+<div class="grid" style="margin-top:0">
+ <div class="card"><h3>الأثر والجدوى</h3><ul class="clean">
+  <li>يحمي الشبكة مع توسّع مشاريع الطاقة الشمسية.</li>
+  <li>يعمل مع بروتوكول الاتصال المستخدم في الصناعة.</li>
+  <li>صُمّم ليتوسّع إلى آلاف العاكسات.</li>
+  <li>التكلفة: وحدة صغيرة منخفضة التكلفة بجانب العاكس، ومراقب مركزي واحد يكفي لآلاف العاكسات.</li></ul></div>
+ <div class="card"><h3>ما زال يحتاج إلى تطوير</h3><ul class="clean">
+  <li>المهاجم الذي يعرف آلية الكشف يستطيع التهرّب في جزء من الحالات.</li>
+  <li>الإنذارات الكاذبة أعلى مما يقبله مشغّل حقيقي.</li>
+  <li>العمل الآن على الأمرين، وعلى بناء نموذج على جهاز حقيقي.</li></ul></div>
+</div>
+<div class="steps" style="margin-top:14px">
+ <div><b>1. الفكرة</b>تحديد المشكلة ودراسة الحلول الحالية</div>
+ <div class="now"><b>2. النموذج البرمجي</b>محاكاة 20 عاكسًا و800 تجربة هجوم (الآن)</div>
+ <div><b>3. جهاز حقيقي</b>نموذج على حاسوب صغير ولوح شمسي</div>
+ <div><b>4. تجربة ميدانية</b>بالتعاون مع جهة تشغيل</div>
+</div>
+<p style="color:var(--mute);font-size:13px;margin-top:16px">المحاكي تبسيط بصري لفكرة المشروع، والأرقام في قسم النتائج من اختبارات النموذج البرمجي.</p>
+<p class="credit">مبني بمكتبة <a href="https://github.com/mrdoob/three.js">three.js</a> مفتوحة المصدر (رخصة MIT) وتأثيراتها الرسمية.</p>
+</main>
+<footer>SolVouch | جسر الثقة · المبتكرة: ديما ماجد المعارك · المعرض السعودي الخليجي للاختراعات 2027</footer>
+<script src="js/sim.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
