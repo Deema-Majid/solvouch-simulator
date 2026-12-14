@@ -40,13 +40,23 @@ export function createWorld(T, Label, N = 20, COLS = 5) {
     for (let k = -50; k < 58; k += 6) { const d = new T.Mesh(new T.PlaneGeometry(2, 0.18), dashM); d.rotation.x = -Math.PI / 2; d.position.set(k, 0.05, z); scene.add(d); }
   }
 
-  // solar panel texture
-  const pc = document.createElement('canvas'); pc.width = 128; pc.height = 80; const px = pc.getContext('2d');
-  px.fillStyle = '#0b2a52'; px.fillRect(0, 0, 128, 80); px.strokeStyle = '#3ec7f0'; px.lineWidth = 2;
-  for (let x = 0; x <= 128; x += 21.3) { px.beginPath(); px.moveTo(x, 0); px.lineTo(x, 80); px.stroke(); }
-  for (let y = 0; y <= 80; y += 20) { px.beginPath(); px.moveTo(0, y); px.lineTo(128, y); px.stroke(); }
-  const panelT = new T.CanvasTexture(pc); panelT.colorSpace = T.SRGBColorSpace;
-  const panelM = new T.MeshStandardMaterial({ map: panelT, emissive: 0x0a5a8a, emissiveIntensity: 0.55, emissiveMap: panelT, metalness: 0.5, roughness: 0.25 });
+  // solar panel texture: dark cells, thin silver lines, 2x3 modules
+  const pc = document.createElement('canvas'); pc.width = 384; pc.height = 192; const px = pc.getContext('2d');
+  px.fillStyle = '#0c1d3d'; px.fillRect(0, 0, 384, 192);
+  for (let y = 0; y < 192; y += 16) for (let x = 0; x < 384; x += 16) { px.fillStyle = (x / 16 + y / 16) % 2 ? '#10274f' : '#0e2347'; px.fillRect(x + 1, y + 1, 14, 14); }
+  px.strokeStyle = 'rgba(170,190,220,0.55)'; px.lineWidth = 1;
+  for (let x = 0; x <= 384; x += 16) { px.beginPath(); px.moveTo(x + .5, 0); px.lineTo(x + .5, 192); px.stroke(); }
+  for (let y = 0; y <= 192; y += 16) { px.beginPath(); px.moveTo(0, y + .5); px.lineTo(384, y + .5); px.stroke(); }
+  px.strokeStyle = '#c9d3e6'; px.lineWidth = 4;
+  for (let x = 0; x <= 384; x += 128) { px.beginPath(); px.moveTo(x, 0); px.lineTo(x, 192); px.stroke(); }
+  for (let y = 0; y <= 192; y += 96) { px.beginPath(); px.moveTo(0, y); px.lineTo(384, y); px.stroke(); }
+  const panelT = new T.CanvasTexture(pc); panelT.colorSpace = T.SRGBColorSpace; panelT.anisotropy = 4;
+  const panelM = new T.MeshStandardMaterial({ map: panelT, metalness: 0.2, roughness: 0.5, envMapIntensity: 0.35, emissive: 0x0a2a55, emissiveIntensity: 0.3 });
+  const frameM = new T.MeshStandardMaterial({ color: 0x9aa6bd, metalness: 0.5, roughness: 0.45, envMapIntensity: 0.5 });
+  // gable roof: triangle profile (front/back slopes) extruded along x
+  const rShape = new T.Shape(); rShape.moveTo(-2.6, 0); rShape.lineTo(2.6, 0); rShape.lineTo(0, 2.0); rShape.closePath();
+  const roofGeo = new T.ExtrudeGeometry(rShape, { depth: 6, bevelEnabled: false }); roofGeo.translate(0, 0, -3); roofGeo.rotateY(Math.PI / 2);
+  const SLOPE = Math.atan2(2.0, 2.6), NY = Math.cos(SLOPE), NZ = Math.sin(SLOPE);
   const wallCols = [0x8e9cc4, 0x8394bd, 0x9c97a8, 0x8a99b8];
   const roofM = new T.MeshStandardMaterial({ color: 0x29335f, roughness: 0.7, flatShading: true });
   const winM = new T.MeshBasicMaterial({ color: 0xffd27a });
@@ -57,11 +67,14 @@ export function createWorld(T, Label, N = 20, COLS = 5) {
     const g = new T.Group(); g.position.set(x0 + c * dx, 0, z0 + r * dz); g.rotation.y = (i % 2 ? 0.06 : -0.06);
     const wallM = new T.MeshStandardMaterial({ color: wallCols[i % 4], roughness: 0.85 });
     const body = new T.Mesh(new T.BoxGeometry(5.2, 3.4, 4.4), wallM); body.position.y = 1.7; body.castShadow = body.receiveShadow = true; g.add(body);
-    const roof = new T.Mesh(new T.ConeGeometry(4.3, 2.3, 4), roofM); roof.position.y = 4.55; roof.rotation.y = Math.PI / 4; roof.scale.z = 0.86; roof.castShadow = true; g.add(roof);
-    const pM = panelM.clone(); const pan = new T.Mesh(new T.BoxGeometry(3.6, 0.12, 2), pM); pan.position.set(0, 4.6, 1.1); pan.rotation.x = 0.72; pan.castShadow = true; g.add(pan);
+    const roof = new T.Mesh(roofGeo, roofM); roof.position.y = 3.4; roof.castShadow = true; roof.receiveShadow = true; g.add(roof);
+    // panel sits flush on the front slope, centred halfway up
+    const pz = 1.3 + NZ * 0.09, py = 3.4 + 1.0 + NY * 0.09;
+    const frame = new T.Mesh(new T.BoxGeometry(4.7, 0.06, 2.5), frameM); frame.position.set(0, py - NY * 0.03, pz - NZ * 0.03); frame.rotation.x = SLOPE; frame.castShadow = true; g.add(frame);
+    const pM = panelM.clone(); const pan = new T.Mesh(new T.BoxGeometry(4.5, 0.05, 2.3), pM); pan.position.set(0, py, pz); pan.rotation.x = SLOPE; g.add(pan);
     const alM = new T.MeshBasicMaterial({ color: 0xff2a44, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide });
-    const al = new T.Mesh(new T.PlaneGeometry(3.8, 2.2), alM); al.position.set(0, 4.72, 1.14); al.rotation.x = 0.72 - Math.PI / 2; g.add(al);
-    const chim = new T.Mesh(new T.BoxGeometry(0.6, 1.4, 0.6), roofM); chim.position.set(-1.4, 5.2, -0.9); g.add(chim);
+    const al = new T.Mesh(new T.PlaneGeometry(4.5, 2.3), alM); al.position.set(0, py + NY * 0.05, pz + NZ * 0.05); al.rotation.x = SLOPE - Math.PI / 2; g.add(al);
+    const chim = new T.Mesh(new T.BoxGeometry(0.6, 1.4, 0.6), roofM); chim.position.set(-1.6, 5.0, -1.0); g.add(chim);
     const door = new T.Mesh(new T.BoxGeometry(1, 1.9, 0.1), new T.MeshStandardMaterial({ color: 0x1b2347 })); door.position.set(-1.3, 0.95, 2.22); g.add(door);
     const win = new T.Mesh(new T.PlaneGeometry(1.1, 0.8), winM); win.position.set(0.6, 2.2, 2.23); g.add(win);
     const invM = new T.MeshStandardMaterial({ color: 0x39436e, roughness: 0.5 });
