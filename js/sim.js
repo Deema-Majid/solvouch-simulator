@@ -31,7 +31,7 @@ function upd(){
  const vv=S.hist.length?S.hist[S.hist.length-1]:230;$('kVolt').textContent=vv.toFixed(1);$('kVolt').style.color=vv>236?'var(--red)':'';
  $('kDet').textContent=S.on&&S.last!=null?S.last.toFixed(1)+' ث':'—';
  const ban=$('ban'),hk=S.inv.filter(v=>v.hacked).length,cg=S.inv.filter(v=>v.caught).length;
- if(!S.on){ban.className='banner blind';ban.textContent=hk?'المشغّل يرى: كل العاكسات سليمة (حسب كلامها)، لكن الحقيقة غير كذا':'المشغّل يرى: كل العاكسات سليمة (حسب كلامها)';}
+ if(!S.on){ban.className='banner blind';ban.textContent=hk?'المشغّل يرى: كل العاكسات سليمة (حسب كلامها)، لكن الحقيقة مختلفة':'المشغّل يرى: كل العاكسات سليمة (حسب كلامها)';}
  else if(cg){ban.className='banner bad';ban.textContent=`تنبيه: ${cg} من العاكسات غير موثوقة، والمشغّل يعرف أيها بالضبط`;}
  else if(hk){ban.className='banner blind';ban.textContent='SolVouch يتحقق من سلوك غير طبيعي…';}
  else{ban.className='banner ok';ban.textContent='كل العاكسات موثوقة';}
@@ -47,17 +47,17 @@ function drawSvg(){const svg=$('svgTown');if(svg.style.display!=='block')return;
  let s='<rect x="8" y="150" width="78" height="110" rx="10" fill="#18214A" stroke="#2f3d70"/><text x="47" y="200" text-anchor="middle" fill="#E6E9F5" font-size="13">مشغّل الشبكة</text>';
  S.inv.forEach((v,i)=>{const r=Math.floor(i/COLS),c=i%COLS,x=560-c*92,y=60+r*90,st=state(v);s+=`<g data-i="${i}" style="cursor:pointer" transform="translate(${x},${y})"><circle r="30" fill="none" stroke="${col[st]}" stroke-width="3"/><path d="M-18 6 L0 -14 L18 6 V24 H-18Z" fill="#1d274f" stroke="#3a4a85"/><circle cx="14" cy="14" r="4" fill="${v.hacked?'#FF2A44':'#2b3358'}"/><text y="44" text-anchor="middle" font-size="12" fill="#9AA3C4">${i+1}</text></g>`;});
  svg.innerHTML=s;svg.querySelectorAll('g[data-i]').forEach(g=>g.addEventListener('click',()=>hack(+g.dataset.i)));}
-function fallback(){if(view)return;$('c3d').style.display='none';$('labels').style.display='none';$('svgTown').style.display='block';$('hint').textContent='اضغطي على أي بيت لاختراق عاكسه';$('load').style.display='none';upd();}
+function fallback(){if(view)return;$('c3d').style.display='none';$('labels').style.display='none';$('svgTown').style.display='block';$('hint').textContent='اضغط على أي بيت لاختراق عاكسه';$('load').style.display='none';upd();}
 /* guided demo */
 const cap=$('cap');let demoT=[];
 function say(t){cap.textContent=t;cap.style.display=t?'block':'none';}
 function demo(){if(S.demo){stopDemo();return;}S.demo=true;$('demo').textContent='■ إيقاف العرض';document.querySelectorAll('.ctrl button:not(#demo)').forEach(b=>b.disabled=true);
  fresh();setOn(true);if(view)view.overview();upd();
  const steps=[[0,()=>say('حيّ فيه 20 بيتًا بألواح شمسية، وكل عاكس يرسل قراءاته إلى مشغّل الشبكة')],
- [5,()=>{setOn(false);say('أول شيء: بدون SolVouch. المشغّل يصدّق كل ما يقوله العاكس')}],
- [10,()=>{act('one');act('one');say('اخترقنا عاكسين. هم يرسلون قراءات سليمة، لكن جهد الشبكة يرتفع')}],
+ [5,()=>{setOn(false);say('أولًا: بدون SolVouch. المشغّل يصدّق كل ما يقوله العاكس')}],
+ [10,()=>{act('one');act('one');say('اخترقنا عاكسين. هما يرسلان قراءات سليمة، لكن جهد الشبكة يرتفع')}],
  [18,()=>{act('forge');say('وصل سجل مزوّر… وقُبل، والمشغّل لا يعرف شيئًا')}],
- [24,()=>{fresh();setOn(true);if(view)view.overview();upd();say('الحين نشغّل SolVouch ونعيد التجربة نفسها')}],
+ [24,()=>{fresh();setOn(true);if(view)view.overview();upd();say('الآن نشغّل SolVouch ونعيد التجربة نفسها')}],
  [28,()=>{act('one');act('one');say('SolVouch يتحقق من سلوك العاكس بنفسه، بدل أن يصدّق كلامه')}],
  [35,()=>say('خلال ثوانٍ: كُشف العاكسان، وعرف المشغّل أيهما بالضبط')],
  [39,()=>{if(view)view.overview();act('coord');say('هجوم أذكى: 5 عاكسات تغيّر سلوكها قليلًا في الوقت نفسه')}],
@@ -65,7 +65,7 @@ function demo(){if(S.demo){stopDemo();return;}S.demo=true;$('demo').textContent=
  [54,()=>say('في اختبارات النموذج: 0 سجل مزوّر قُبل من 120,000، والكشف خلال نحو 4 ثوانٍ')],
  [61,()=>stopDemo(true)]];
  demoT=steps.map(([s,f])=>setTimeout(f,s*1000));}
-function stopDemo(done){demoT.forEach(clearTimeout);demoT=[];S.demo=false;$('demo').textContent='▶ عرض تلقائي (دقيقة واحدة)';document.querySelectorAll('.ctrl button').forEach(b=>b.disabled=false);say(done?'انتهى العرض. جرّبي بنفسك: اضغطي على أي بيت':'');if(done)setTimeout(()=>{if(!S.demo)say('')},5000);}
+function stopDemo(done){demoT.forEach(clearTimeout);demoT=[];S.demo=false;$('demo').textContent='▶ عرض تلقائي (دقيقة واحدة)';document.querySelectorAll('.ctrl button').forEach(b=>b.disabled=false);say(done?'انتهى العرض. جرّب بنفسك: اضغط على أي بيت':'');if(done)setTimeout(()=>{if(!S.demo)say('')},5000);}
 $('demo').addEventListener('click',demo);
 document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.a)));
 $('sw').addEventListener('click',()=>setOn(!S.on));

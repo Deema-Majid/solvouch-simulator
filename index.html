@@ -95,23 +95,34 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding:16px clamp(16px,
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;background:radial-gradient(ellipse at 50% 30%,#16224d,#0B1020 70%)}
 .credit{color:var(--mute);font-size:13px;margin-top:6px}
 .credit a{color:var(--cyan)}
+
+html.js .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+html.js .rv.in{opacity:1;transform:none}
+h2{position:relative;padding-bottom:8px}
+h2::after{content:"";position:absolute;inset-inline-start:0;bottom:0;height:3px;width:72px;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--cyan));transform-origin:right;transition:transform .9s .2s ease}
+html.js h2.rv::after{transform:scaleX(0)}
+html.js h2.rv.in::after{transform:scaleX(1)}
+.steps{position:relative}
+.stats b{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){html.js .rv{opacity:1;transform:none;transition:none}html.js h2.rv::after{transform:none}}
 </style>
 </head>
 <body>
+<script>document.documentElement.classList.add("js")</script>
 <header><img src="assets/wordmark.png" alt="SolVouch"><nav><a href="#sim">المحاكي</a><a href="#problem">المشكلة</a><a href="#idea">الفكرة</a><a href="#results">النتائج</a><a href="#next">الخطوة القادمة</a></nav></header>
 <main>
 <h1>ماذا لو كذب العاكس الشمسي على الشبكة؟</h1>
-<p class="lead">SolVouch | جسر الثقة لا يصدّق ما يقوله العاكس عن نفسه، بل يتحقق من سلوكه ويرسل لمشغّل الشبكة إشارة ثقة موثّقة. جرّبي بنفسك: اخترقي عاكسًا وشوفي مين ينتبه.</p>
+<p class="lead">SolVouch | جسر الثقة لا يصدّق ما يقوله العاكس عن نفسه، بل يتحقق من سلوكه ويرسل لمشغّل الشبكة إشارة ثقة موثّقة. جرّب بنفسك: اخترق عاكسًا، وشاهد من ينتبه.</p>
 
 <section id="sim">
 <div class="stage">
  <canvas id="c3d" aria-label="حي ثلاثي الأبعاد فيه عشرون بيتًا بألواح شمسية"></canvas>
  <div id="labels"></div>
- <div id="load">يحمّل الحي ثلاثي الأبعاد…</div>
+ <div id="load">جارٍ تحميل الحي ثلاثي الأبعاد…</div>
  <svg id="svgTown" viewBox="0 0 640 400" role="img" aria-label="خريطة الحي"></svg>
  <div class="hud">
   <div class="pill switch"><button class="sw" id="sw" role="switch" aria-checked="true" aria-label="تشغيل SolVouch"></button><div><b id="swt">SolVouch يعمل</b><div id="swd" style="color:var(--mute);font-size:13px">يتحقق من سلوك كل عاكس</div></div></div>
-  <div class="pill" id="hint" style="color:var(--mute)">اسحبي لتدوير الحي، وكبّري بعجلة الفأرة أو بإصبعين، واضغطي على أي بيت لاختراق عاكسه</div>
+  <div class="pill" id="hint" style="color:var(--mute)">اسحب لتدوير الحي، وكبّر بعجلة الفأرة أو بإصبعين، واضغط على أي بيت لاختراق عاكسه</div>
  </div>
  <div class="legend3"><div><b style="color:var(--ink)">الضوء فوق البيت = ما يراه المشغّل</b></div><div><i style="background:var(--ok)"></i>موثوق</div><div><i style="background:var(--amber)"></i>سلوك مريب</div><div><i style="background:var(--red)"></i>مخترَق ومكشوف</div><div><i style="background:#5b6488"></i>بلا تحقق</div><div style="margin-top:4px"><b style="color:var(--ink)">لمبة العاكس الحمراء = الحقيقة</b></div></div>
  <div id="cap" aria-live="polite"></div>
@@ -164,9 +175,9 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding:16px clamp(16px,
 <h2 id="results">النتائج</h2>
 <p class="lead">نموذج أولي برمجي يحاكي 20 عاكسًا وشبكة توزيع، ويتواصل عبر بروتوكول Modbus TCP المستخدم في الصناعة، ويغطيه 54 اختبارًا آليًا، واختُبر في 800 تجربة هجوم.</p>
 <div class="three stats">
- <div class="card"><b>0</b><span>سجل مزوّر أو مكرّر قُبل، من 120,000</span></div>
- <div class="card"><b>~4 ث</b><span>لكشف الهجوم المفاجئ</span></div>
- <div class="card"><b>10,000</b><span>عاكس قرأ مراقبٌ واحد إشاراتها في أقل من ثانيتين على جهاز واحد</span></div>
+ <div class="card"><b data-count="0" data-from="120000">0</b><span>سجل مزوّر أو مكرّر قُبل، من 120,000</span></div>
+ <div class="card"><b data-count="4" data-pre="~" data-suf=" ث">~4 ث</b><span>لكشف الهجوم المفاجئ</span></div>
+ <div class="card"><b data-count="10000">10,000</b><span>عاكس قرأ مراقبٌ واحد إشاراتها في أقل من ثانيتين على جهاز واحد</span></div>
 </div>
 
 <h2 id="next">الأثر والجدوى والخطوة القادمة</h2>
@@ -192,6 +203,7 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding:16px clamp(16px,
 </main>
 <footer>SolVouch | جسر الثقة · المبتكرة: ديما ماجد المعارك · المعرض السعودي الخليجي للاختراعات 2027</footer>
 <script src="js/sim.js"></script>
+<script src="js/reveal.js"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <script type="module" src="js/app.js"></script>
 </body>
